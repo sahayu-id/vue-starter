@@ -122,6 +122,7 @@
   --secondary-foreground: var(--neutral-900);
   --muted: var(--neutral-100);
   --muted-foreground: var(--neutral-500);
+  --toast-description: var(--neutral-600);
   --accent: var(--neutral-100);
   --accent-foreground: var(--neutral-900);
   --destructive: var(--red-600);
@@ -153,6 +154,7 @@
   --secondary-foreground: var(--neutral-50);
   --muted: var(--neutral-800);
   --muted-foreground: var(--neutral-400);
+  --toast-description: var(--neutral-300);
   --accent: var(--neutral-800);
   --accent-foreground: var(--neutral-50);
   --destructive: var(--red-500);

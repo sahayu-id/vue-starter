@@ -112,7 +112,7 @@ const toasterStyle = computed(() => ({ ...semanticVariables, ...props.style }))
 .app-toaster
   [data-sonner-toast][data-styled='true']:not([data-rich-colors='true'])
   [data-description] {
-  color: var(--muted-foreground);
+  color: var(--toast-description);
 }
 
 .app-toaster [data-sonner-toast][data-styled='true'] [data-close-button] {
