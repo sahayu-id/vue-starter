@@ -1,0 +1,11 @@
+node_modules
+dist
+dist-ssr
+coverage
+playwright-report
+test-results
+blob-report
+bun.lock
+package-lock.json
+pnpm-lock.yaml
+yarn.lock

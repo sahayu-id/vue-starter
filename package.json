@@ -1,0 +1,80 @@
+{
+  "name": "vue-starter",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A reusable Vue 3 + Vite + TypeScript starter with accessible UI, token-driven theming, a typed Fetch API client, optional modules, and a full test suite.",
+  "author": "sahayu-id",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sahayu-id/vue-starter.git"
+  },
+  "homepage": "https://github.com/sahayu-id/vue-starter#readme",
+  "bugs": {
+    "url": "https://github.com/sahayu-id/vue-starter/issues"
+  },
+  "type": "module",
+  "packageManager": "bun@1.4.5",
+  "scripts": {
+    "dev": "vite",
+    "build": "run-p typecheck \"build-only {@}\" --",
+    "build-only": "vite build",
+    "preview": "vite preview",
+    "typecheck": "vue-tsc --build",
+    "lint": "run-s lint:oxlint lint:eslint",
+    "lint:oxlint": "oxlint .",
+    "lint:oxlint:fix": "oxlint . --fix",
+    "lint:eslint": "eslint . --cache",
+    "lint:eslint:fix": "eslint . --cache --fix",
+    "lint:fix": "run-s lint:oxlint:fix lint:eslint:fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test",
+    "test:e2e:browser": "playwright install chromium"
+  },
+  "dependencies": {
+    "@lucide/vue": "1.89.0",
+    "@tanstack/vue-query": "5.108.7",
+    "@vue/devtools-api": "8.2.1",
+    "pinia": "4.1.0",
+    "reka-ui": "2.12.0",
+    "vue": "3.5.47",
+    "vue-router": "5.6.1",
+    "vue-sonner": "2.0.9"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.65.2",
+    "@tailwindcss/vite": "4.3.5",
+    "@tsconfig/node24": "24.0.6",
+    "@types/jsdom": "30.0.0",
+    "@types/node": "24.19.4",
+    "@vitejs/plugin-vue": "6.1.1",
+    "@vitest/eslint-plugin": "1.6.28",
+    "@vue/eslint-config-typescript": "14.9.0",
+    "@vue/test-utils": "2.6.0",
+    "@vue/tsconfig": "0.9.1",
+    "eslint": "10.16.0",
+    "eslint-config-prettier": "10.2.0",
+    "eslint-plugin-oxlint": "1.82.0",
+    "eslint-plugin-vue": "10.11.1",
+    "jiti": "2.7.0",
+    "jsdom": "30.1.3",
+    "npm-run-all2": "9.1.0",
+    "oxlint": "1.82.0",
+    "prettier": "3.9.6",
+    "tailwindcss": "4.3.5",
+    "typescript": "6.0.3",
+    "vite": "8.4.2",
+    "vite-plugin-vue-devtools": "8.2.1",
+    "vitest": "4.1.12",
+    "vue-eslint-parser": "10.5.1",
+    "vue-tsc": "3.4.1"
+  },
+  "engines": {
+    "node": "^22.18.0 || >=24.12.0",
+    "bun": ">=1.4.5"
+  }
+}
