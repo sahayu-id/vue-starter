@@ -87,13 +87,15 @@ The development server runs at `http://localhost:5173` by default. Set `VITE_API
 
 ## Project status
 
-v1.0.0 release candidate. The starter is feature-complete for the documented v1 scope and is ready
-for release verification.
+[v1.0.0](https://github.com/sahayu-id/vue-starter/releases/tag/v1.0.0) is the first stable release.
+The starter is feature-complete for the documented v1 scope.
 
 Not included in the starter: authentication, data tables, form validation, SSR, and a runtime
 plugin registry. Four moderate advisories remain in development-only tooling; production
-dependencies currently audit clean. The GitHub Actions workflow has not yet been executed on
-GitHub. See [Configuration](docs/configuration.md#known-limitations) for details.
+dependencies currently audit clean. The GitHub Actions `Quality` workflow has run successfully on
+GitHub: [run 48887312794](https://github.com/sahayu-id/vue-starter/actions/runs/48887312794) passed
+formatting, linting, type checking, unit and integration tests, build, and 19 end-to-end tests. See
+[Configuration](docs/configuration.md#known-limitations) for details.
 
 ## License
 

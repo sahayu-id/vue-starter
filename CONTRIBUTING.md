@@ -78,8 +78,9 @@ See [Testing](docs/testing.md) for commands, fixtures, and troubleshooting.
 ## CI and dependency health
 
 The workflow in `.github/workflows/quality.yml` runs formatting, linting, typechecking, tests, build,
-and E2E with the Bun version pinned in `package.json`. The workflow has not yet been verified on an
-actual GitHub Actions run; treat local results as the current source of truth until that happens.
+and E2E with the Bun version pinned in `package.json`. It has been verified on
+[run 48887312794](https://github.com/sahayu-id/vue-starter/actions/runs/48887312794); see
+[Configuration](docs/configuration.md#ci) for details.
 
 `bun audit` currently reports four moderate advisories in development-only tooling, while
 `bun audit --prod` reports no vulnerabilities. Do not run `bun audit fix` blindly; review and test

@@ -157,8 +157,9 @@ checklist.
 4. `test:e2e`.
 5. Playwright report upload on failure.
 
-The workflow has not yet been executed on an actual GitHub Actions run. Local commands are the
-current verification source until it is.
+The workflow has been verified on
+[run 48887312794](https://github.com/sahayu-id/vue-starter/actions/runs/48887312794), which passed
+with 63 unit and integration tests and 19 E2E tests.
 
 ## Troubleshooting
 

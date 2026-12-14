@@ -96,8 +96,10 @@ Pipeline steps:
 7. Upload the Playwright report when the job fails.
 
 The workflow uses read-only repository permissions and cancels superseded runs on the same ref. It
-has not yet been verified on an actual GitHub Actions run. Until it is, local command results are
-the authoritative verification.
+has been verified on
+[run 48887312794](https://github.com/sahayu-id/vue-starter/actions/runs/48887312794), which passed
+with 63 unit and integration tests and 19 E2E tests. Verify subsequent workflow changes with a new
+run.
 
 ## Dependency advisories
 
@@ -130,7 +132,6 @@ vulnerable ranges; the actionable vulnerable instance is `10.2.6`.
 - The API client has no interceptors, automatic retries, token refresh, or request deduplication.
   Query can provide retries and caching when activated.
 - Playwright covers Chromium only.
-- The GitHub Actions workflow has not yet run on GitHub.
 - Four moderate development dependency advisories remain unresolved.
 - The starter ships no backend, database, or deployment configuration.
 - No coverage threshold, performance budget, or production monitoring is configured.
@@ -146,4 +147,4 @@ Before a release or a large dependency change:
 - [ ] Confirm the production build excludes optional modules and E2E fixtures.
 - [ ] Run the documented quick start from [Installation](installation.md).
 - [ ] Re-check documentation links, commands, and version claims.
-- [ ] Verify the GitHub Actions workflow once a real run is available.
+- [ ] Verify the GitHub Actions workflow after changes to the CI configuration.
