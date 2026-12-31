@@ -18,6 +18,7 @@ This file records notable changes using [Keep a Changelog](https://keepachangelo
 
 ### Changed
 
+- Select Node.js 24.24.0 in the Quality workflow and use the existing build for type validation.
 - Standardize the starter documentation around a quick start, contributor and agent instructions,
   and five focused guides.
 

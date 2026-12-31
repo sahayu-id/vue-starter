@@ -22,6 +22,11 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v7
 
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24.24.0'
+
       - name: Set up Bun
         uses: oven-sh/setup-bun@v2
         with:
@@ -36,13 +41,10 @@ jobs:
       - name: Lint
         run: bun run lint
 
-      - name: Typecheck
-        run: bun run typecheck
-
       - name: Unit and integration tests
         run: bun run test
 
-      - name: Production build
+      - name: Typecheck and production build
         run: bun run build
 
       - name: Install Playwright Chromium

@@ -2,9 +2,9 @@
 
 ## Requirements
 
-Use Bun and a supported Node.js version as declared in [package.json](../package.json). Keep
-`bun.lock` as the dependency lockfile. Playwright uses Chromium. Install it with
-`bun run test:e2e:browser` before running the browser suite.
+Use Bun 1.4.5 and run `bun install --frozen-lockfile`. The
+[Quality workflow](../.github/workflows/quality.yml) uses Node.js 24.24.0.
+Playwright uses Chromium. Install it with `bun run test:e2e:browser` before running the browser suite.
 
 ## Local Development
 
@@ -62,14 +62,15 @@ The direct `@vue/devtools-api` dependency satisfies a Pinia peer requirement.
 ```sh
 bun run format:check
 bun run lint
-bun run typecheck
 bun run test
 bun run build
 bun run test:e2e
 ```
 
-The [Quality workflow](../.github/workflows/quality.yml) runs these checks with a frozen Bun install
-and Chromium on pushes, pull requests, and manual runs. It uploads the Playwright report on failure.
+The Quality workflow runs these checks in one Linux job with Chromium on pushes, pull requests,
+and manual runs. The build includes type validation. Use `bun run typecheck` for a standalone check.
+The workflow uploads the Playwright report on failure.
+
 For changes to dependencies, use `bun audit` and `bun audit --prod` to review development and
 production results separately.
 
