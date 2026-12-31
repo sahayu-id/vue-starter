@@ -14,7 +14,8 @@ This file records notable changes using [Keep a Changelog](https://keepachangelo
 ### Security
 
 - Update the development-only minimatch 11 dependency and its glob matcher to patched versions.
-  Advisories affecting glob 13 and minimatch 10 remain pending a compatible upstream update.
+- Update js-beautify through Vue Test Utils to resolve the remaining development-only Glob and
+  minimatch advisories.
 
 ### Changed
 

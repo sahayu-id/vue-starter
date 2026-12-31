@@ -7,8 +7,8 @@ Use Bun 1.4.5 and run `bun install --frozen-lockfile`. The
 Playwright uses Chromium. Install it with `bun run test:e2e:browser` before running the browser suite.
 
 [package.json](../package.json) limits Node.js support to
-`^22.23.4 || ^24.16.0 || ^26.3.0`. The locked development toolchain includes jsdom and
-npm-run-all2, which declare `^22.22.2 || ^24.15.0 || >=26.0.0`.
+`^22.23.4 || ^24.16.0 || ^26.3.0`. The locked development toolchain includes jsdom,
+npm-run-all2, and js-beautify, which declare `^22.22.2 || ^24.15.0 || >=26.0.0`.
 Compatibility smoke tests cover the starter's three declared minimums. Earlier smoke tests on
 Node 22.18.0 and 24.12.0 passed outside those dependencies' declared ranges. The full quality suite
 uses the CI version.
@@ -51,6 +51,7 @@ feature. Keep shared UI exports in [the UI entry point](../src/shared/components
 Pinia setup store in `src/stores/` for state shared across the application.
 
 Keep dependency updates focused, review changes to `bun.lock`, and preserve exact direct versions.
+Reinstall with the frozen lockfile and run the quality checks on the CI runtime.
 The direct `@vue/devtools-api` dependency satisfies a Pinia peer requirement.
 
 ## Testing
@@ -78,8 +79,9 @@ The Quality workflow runs these checks in one Linux job with Chromium on pushes,
 and manual runs. The build includes type validation. Use `bun run typecheck` for a standalone check.
 The workflow uploads the Playwright report on failure.
 
-For changes to dependencies, use `bun audit` and `bun audit --prod` to review development and
-production results separately.
+During dependency review, run `bun audit` for the full lockfile and `bun audit --prod` for the
+production dependency graph. Updating js-beautify through Vue Test Utils resolved the five Glob and
+minimatch findings in development tooling. On December 31, 2026, both audits reported zero findings.
 
 ## Troubleshooting
 
