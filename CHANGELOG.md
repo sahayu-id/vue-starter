@@ -5,6 +5,11 @@ This file records notable changes using [Keep a Changelog](https://keepachangelo
 
 ## [Unreleased]
 
+### Fixed
+
+- Associate invalid fields with the displayed error message and restore the help association
+  when the error clears.
+
 ### Changed
 
 - Standardize the starter documentation around a quick start, contributor and agent instructions,

@@ -21,17 +21,11 @@ const descriptionId = computed(() => `${fieldId.value}-description`)
 const errorId = computed(() => `${fieldId.value}-error`)
 
 const describedBy = computed(() => {
-  const ids: string[] = []
-
-  if (props.description) {
-    ids.push(descriptionId.value)
-  }
-
   if (props.error) {
-    ids.push(errorId.value)
+    return errorId.value
   }
 
-  return ids.length > 0 ? ids.join(' ') : undefined
+  return props.description ? descriptionId.value : undefined
 })
 </script>
 

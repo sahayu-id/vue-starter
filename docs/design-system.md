@@ -54,7 +54,8 @@ Import primitives and button variants from
 ```
 
 `Field` generates an ID if you omit one. When an error is present, it renders the error as an alert
-in place of the visible description. Keep essential instructions available in both states.
+in place of the visible description. The slot's `describedBy` points to the message currently
+rendered. Keep essential instructions available in both states.
 
 ## Theming
 

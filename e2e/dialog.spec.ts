@@ -14,7 +14,9 @@ test('manages dialog semantics, focus trapping, and focus restoration', async ({
   await expect(
     dialog.getByText('Reka UI manages focus, escape handling, and the modal layer.'),
   ).toBeVisible()
-  await expect(dialog.getByLabel('Email address')).toBeVisible()
+  const email = dialog.getByRole('textbox', { name: 'Email address' })
+  await expect(email).toBeVisible()
+  await expect(email).toHaveAccessibleDescription('Demo only — nothing is submitted.')
   await expect(dialog.getByRole('checkbox', { name: 'Product updates' })).toBeVisible()
 
   await expect
