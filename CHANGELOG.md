@@ -1,0 +1,41 @@
+# Changelog
+
+This file records notable changes using [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
+[Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+### Changed
+
+- Standardize the starter documentation around a quick start, contributor and agent instructions,
+  and five focused guides.
+
+- Refresh the release links and document the successful Quality workflow run.
+
+## [1.0.0] - 2026-12-11
+
+Initial stable release of the Vue single-page application starter.
+
+### Added
+
+- Vue, Vite, strict TypeScript, Vue Router, and Pinia with a Bun workflow.
+- Tailwind CSS design tokens, light, dark, and system themes, and reusable Reka UI primitives with
+  Lucide icons.
+- Typed Fetch transport and an example service.
+- Opt-in TanStack Vue Query and Vue Sonner integrations.
+- Unit, integration, browser, and accessibility tests, plus a GitHub Actions Quality workflow.
+
+### Fixed
+
+- Improve notification description contrast and add light and dark toast accessibility checks.
+
+### Known Limitations
+
+- Browser tests cover Chromium. The
+  [release verification run](https://github.com/sahayu-id/vue-starter/actions/runs/48887312794)
+  passed 63 unit and integration tests and 19 browser tests.
+- The original dependency audit recorded advisories in development-only tooling. See
+  [Quality Checks](docs/development.md#quality-checks) for the current audit commands.
+
+[Unreleased]: https://github.com/sahayu-id/vue-starter/compare/v1.0.0...main
+[1.0.0]: https://github.com/sahayu-id/vue-starter/releases/tag/v1.0.0

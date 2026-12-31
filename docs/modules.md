@@ -1,171 +1,117 @@
 # Modules
 
-A module is a self-contained slice of functionality under `src/modules/`. The starter distinguishes
-two kinds of modules:
+## Overview
 
-- **Feature modules** implement application behavior such as a catalog, account, or reports area.
-- **Optional modules** are shipped integrations that are not activated by the default bootstrap.
+The core provides configuration and a typed Fetch transport. Query and Notifications ship as opt-in
+integrations. The Example module illustrates a feature service. The default application shell
+activates none of these three modules.
 
-Both use the same directory convention. Neither requires a runtime registry, feature flags, or CLI.
+## Module Conventions
 
-## Principles
+Keep feature endpoints, types, and components under `src/modules/<feature>/`. Export what consumers
+need from `index.ts`. Keep page routing in `src/app/router/`, generic UI in `src/shared/`, and
+transport behavior in `src/core/api/`. Activation happens through explicit imports and app
+composition.
 
-- **Self-contained.** Keep endpoints, types, components, and module state together.
-- **Explicit activation.** Import a module where it is used. Nothing is discovered automatically.
-- **One-way dependencies.** Modules may import `core`, `shared`, and stores; they do not import pages
-  or layouts, and optional modules do not import each other.
-- **Small public surface.** Export only what callers need through `index.ts`.
-- **Removable.** Deleting a module directory and its activation line should not break unrelated
-  code.
+## Available Modules
 
-## Feature module layout
+### Core API Infrastructure
 
-```text
-src/modules/catalog/
-├── api/
-│   └── catalog.ts
-├── components/
-│   └── CatalogList.vue
-├── index.ts
-└── types.ts
-```
+[The Fetch client](../src/core/api/index.ts) is core infrastructure available to modules. The shell
+makes no API requests by default. The shared `api` instance uses
+[`VITE_API_BASE_URL`](development.md#configuration). It exposes `request`, `get`, `post`, `put`,
+`patch`, and `delete`. `apiRequest<T>()` delegates to `api.request<T>()`. Use `createApiClient()`
+for a different base, client defaults, or a test-specific Fetch implementation.
 
-A module may also contain a store, composables, or route definitions when those concerns belong to
-the feature. Module service tests live under `tests/unit/modules/<feature>/`. Keep shared,
-presentation-only primitives in `src/shared/components/ui/` instead.
+| Request Detail   | Behavior                                                                                                                                                                                                                      |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| URLs             | Endpoints join the base. Absolute HTTP(S) URLs bypass it. Query parameters preserve existing query strings, repeat keys for arrays, and skip nullish values.                                                                  |
+| Body and headers | Objects and arrays serialize as JSON. The client fills in a missing JSON content type. Native bodies such as `FormData` pass through so the browser can set the multipart boundary. Request headers override client defaults. |
+| Response         | Defaults to JSON. Set `responseType` to `text`, `blob`, `arrayBuffer`, or `none` as needed. Empty JSON responses, HEAD, 204, 205, and `none` resolve to `undefined`.                                                          |
+| Cancellation     | Pass an `AbortSignal`. The default timeout is 15 seconds. Set `timeoutMs` on the client or request, or use `0` to disable it.                                                                                                 |
 
-## Service pattern
+Use `isApiError()` to distinguish `http`, `network`, `timeout`, `aborted`, `parse`, and `request`
+failures. HTTP errors include status and attempt to extract a message and code from the body.
+`details` can contain parsed JSON or raw text. Handle expected cancellations separately from errors
+that need a user message. The type argument describes the response for TypeScript. Validate payloads
+at the feature boundary when runtime guarantees matter.
 
-Keep transport calls behind a feature service. Inject the client so tests can supply a deterministic
-Fetch implementation:
+The client covers transport. Tailor authentication in the feature or application through
+`credentials` or an `Authorization` header when needed. Put token refresh, redirects, and request
+policies in application or feature code. Use a separate client for each base and use Query if a
+feature needs caching, deduplication, or retries.
 
-```ts
-// src/modules/catalog/api/catalog.ts
-import { api, type ApiClient } from '@/core/api'
+JSON parsing reads the full response body before decoding it. Use a separate Fetch path for
+streaming JSON and a feature wrapper if you need request or response interceptors.
 
-import type { CatalogItem, UpdateCatalogItemInput } from '../types'
+### Example
 
-export interface CatalogService {
-  list: (signal?: AbortSignal) => Promise<CatalogItem[]>
-  update: (id: number, input: UpdateCatalogItemInput, signal?: AbortSignal) => Promise<CatalogItem>
-}
+[The Example service](../src/modules/example/api/exampleService.ts) shows how to place types and
+endpoints together and inject a client for tests. `getItem(id, signal?)` and
+`updateItem(id, input, signal?)` call placeholder `/example/items/:id` paths. Replace them with real
+endpoints when adopting the pattern. The example has no route, backend, or default app wiring.
 
-export function createCatalogService(client: ApiClient = api): CatalogService {
-  return {
-    list(signal) {
-      return client.get<CatalogItem[]>('/catalog/items', { signal })
-    },
+### Query
 
-    update(id, input, signal) {
-      return client.patch<CatalogItem>(`/catalog/items/${id}`, input, { signal })
-    },
-  }
-}
+The optional [Query module](../src/modules/query/index.ts) wraps `@tanstack/vue-query` for
+server-state caching. The dependency is installed with the starter. Activate it by importing
+`installQuery` from `@/modules/query`, calling `createApplication()`, and calling
+`installQuery(app)` before mounting the returned app. Keep the global stylesheet import when
+replacing the default entry point. Pass a custom client with `installQuery(app, { client })`. The
+legacy Vue Devtools v6 panel has its own opt-in option, `enableDevtoolsV6Plugin`.
 
-export const catalogService = createCatalogService()
-```
-
-The service owns endpoint knowledge. `src/core/api/` remains generic transport. See
-[API integration](api-integration.md) for request options and error handling.
-
-## Public entry point
-
-Export the module surface from `index.ts`:
-
-```ts
-// src/modules/catalog/index.ts
-export * from './api/catalog'
-export * from './types'
-```
-
-Import from the module root:
-
-```ts
-import { catalogService } from '@/modules/catalog'
-```
-
-Avoid importing another module's internal file directly. If a type or function is needed elsewhere,
-make it part of that module's public entry point deliberately.
-
-## Server state with Query
-
-When TanStack Vue Query is active, keep query keys and query functions in the feature that owns the
-data. The module can expose query options or composables; do not add feature endpoints to
-`src/modules/query/`.
+Wrap a feature service in `useQuery` with a stable query key and forward the query signal.
 
 ```ts
 import { useQuery } from '@tanstack/vue-query'
 
-import { api } from '@/core/api'
-import type { CatalogItem } from '../types'
+import { exampleService } from '@/modules/example'
 
-export function useCatalogItems() {
-  return useQuery({
-    queryKey: ['catalog', 'items'],
-    queryFn: ({ signal }) => api.get<CatalogItem[]>('/catalog/items', { signal }),
-  })
-}
+const item = useQuery({
+  queryKey: ['example', 1],
+  queryFn: ({ signal }) => exampleService.getItem(1, signal),
+})
 ```
 
-Activation and retry behavior are documented in [Optional modules](optional-modules.md#query).
+Queries are fresh for 30 seconds by default. Transient failures can retry once. Cancellations, parse
+and request errors, and HTTP 4xx responses skip retries. Mutations have retries turned off.
+`createAppQueryClient(config)` merges overrides with the starter defaults. A provider is required
+for consumers, and a service still needs a real backend outside tests.
 
-## Optional modules
+### Notifications
 
-The starter includes two optional integrations. Neither is installed or mounted by
-`src/app/bootstrap.ts`:
+The optional [Notifications module](../src/modules/notifications/index.ts) wraps `vue-sonner`.
+Activate it by importing and mounting one `AppToaster` in the active shell or layout. Then use
+`notify.success()`, `notify.error()`, or the other typed methods such as `notify.promise()` and
+`notify.dismiss()` from `@/modules/notifications`.
 
-| Module        | Location                     | Activation                                  |
-| ------------- | ---------------------------- | ------------------------------------------- |
-| Query         | `src/modules/query/`         | Call `installQuery(app)` before mounting.   |
-| Notifications | `src/modules/notifications/` | Mount `<AppToaster />` and call `notify.*`. |
+The toaster defaults to bottom-right placement and shows a close button. Its default theme follows
+the resolved document theme through DOM attributes and semantic CSS variables. The module imports
+its own styles and accepts Sonner props for options such as position, duration, rich colors, and
+toast classes. Toasts need a mounted toaster, and messages should supplement persistent feedback for
+important errors.
 
-The production bundle contains neither module unless a future entry point imports them. The
-Playwright fixture activates both only for browser tests.
+The [browser fixture](../e2e/fixtures/optional-modules.html) activates both Query and Notifications
+for testing. It is a separate entry point from the default production app.
 
-Detailed activation, defaults, removal commands, and deferred library recipes are in
-[Optional modules](optional-modules.md).
+## Creating a Module
 
-## Creating a module
+1. Create `src/modules/<feature>/`. Add only the types, endpoints, UI, and public exports needed for
+   that feature.
+2. Call the existing API client from a feature service if it needs remote data. Accept a client
+   where test isolation benefits from injection.
+3. Compose the feature in a page and register any routes explicitly. Install optional integrations
+   at the consuming entry point or layout and test the resulting behavior.
 
-1. Create `src/modules/<feature>/` with `api/`, `types.ts`, and an `index.ts` as needed.
-2. Add a service that accepts `ApiClient` for testability.
-3. Add feature components under the module, using shared primitives and semantic tokens.
-4. Add unit tests for services and module-specific behavior.
-5. Import the module from the page, layout, or entry point that owns the feature.
-6. Update documentation when the module becomes part of the starter's public surface.
+## Removing a Module
 
-The illustrative `src/modules/example/` follows this pattern and is not used by the application
-shell.
+- **Example.** Remove `src/modules/example/` and its service tests, along with any application
+  imports you added.
+- **Query.** Remove the plugin installation, client configuration, and Query consumers. Remove the
+  module and `@tanstack/vue-query` when unused.
+- **Notifications.** Remove `AppToaster` and `notify` calls. Remove the module and `vue-sonner` when
+  unused.
 
-## Removing a module
-
-### Feature module
-
-1. Remove imports and route registration from pages, layouts, or the entry point.
-2. Delete `src/modules/<feature>/`.
-3. Remove feature-specific tests and documentation links.
-4. Remove dependencies that exist only for that module with `bun remove <package>`.
-
-### Optional Query module
-
-1. Remove `installQuery(app)` from the entry point.
-2. Delete `src/modules/query/`.
-3. Run `bun remove @tanstack/vue-query`.
-
-### Optional notifications module
-
-1. Remove `<AppToaster />` and its import.
-2. Replace or remove `notify.*` call sites.
-3. Delete `src/modules/notifications/`.
-4. Run `bun remove vue-sonner`.
-
-Nothing in `core`, `shared`, or the default layout depends on either optional module.
-
-## Dependency policy
-
-Modules that are part of the source use regular `dependencies`, not `optionalDependencies` or
-`peerDependencies`. The package is required at build time when a module is imported; optionality is
-provided by the module boundary and activation point, not by npm metadata.
-
-Deferred libraries are not installed until a feature needs them. See
-[Configuration](configuration.md#dependency-policy) for the lockfile and CI rules.
+When removing an integration, update its unit and integration tests and the Playwright fixture that
+imports it. Keep the core transport available to other services. Add further form, table, date, or
+utility libraries when a feature needs them.

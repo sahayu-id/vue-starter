@@ -1,185 +1,61 @@
 # Architecture
 
-Vue Starter is a client-rendered single-page application. The application shell is intentionally
-small: `src/main.ts` imports global styles, `src/app/bootstrap.ts` creates the Vue application, and
-feature code is added through modules, pages, and shared primitives.
+## Overview
 
-## High-level flow
+Vue Starter is a client-rendered single-page application. Vite builds the HTML entry point and
+client assets. Vue Router selects the page, and Pinia holds shared client state.
 
-```text
-index.html
-  └── src/main.ts
-        └── src/app/bootstrap.ts
-              ├── Pinia
-              ├── Vue Router
-              ├── Theme initialization
-              ├── Global Vue error handler
-              └── mount #app
-                    └── src/App.vue
-                          └── RouterView
-                                └── DefaultLayout
-                                      ├── header / navigation / ThemeToggle
-                                      ├── page content
-                                      └── footer
-```
+## Project Structure
 
-Optional modules are not part of this default flow. They are activated by an entry point or layout
-that chooses to import them. See [Modules](modules.md) and
-[Optional modules](optional-modules.md).
+| Path                                        | Responsibility                                                          |
+| ------------------------------------------- | ----------------------------------------------------------------------- |
+| `src/main.ts`, `src/app/`                   | Browser entry point, bootstrap, route composition, and error reporting. |
+| `src/App.vue`, `src/layouts/`, `src/pages/` | Root router view, shared page shells, and route-level screens.          |
+| `src/core/`                                 | Environment configuration and framework-independent Fetch transport.    |
+| `src/modules/`                              | Feature-local services and optional integrations.                       |
+| `src/shared/components/ui/`                 | Reusable UI primitives and variants.                                    |
+| `src/stores/`, `src/styles/`                | Shared Pinia state and the Tailwind entry point, tokens, and themes.    |
+| `public/`, `tests/`, `e2e/`                 | Static files, Vitest tests, and Playwright specs and fixtures.          |
 
-## Directory structure
+## Architectural Principles
 
-```text
-.github/workflows/     Continuous integration.
-docs/                  Guides and reference documentation.
-e2e/                   Playwright specs and test-only fixtures.
-public/                Static files copied as-is.
-src/
-├── app/               Application composition, routing, and error reporting.
-├── core/              Framework-independent infrastructure: config and REST transport.
-├── layouts/           Page shells shared by routes.
-├── modules/           Feature and optional modules.
-├── pages/             Route-level screen components.
-├── shared/            Reusable UI primitives.
-├── stores/            Pinia stores for shared client state.
-├── styles/            Tailwind entry point and design tokens.
-├── App.vue            Root RouterView.
-└── main.ts            Browser entry point.
-tests/
-├── integration/       Multi-boundary behavior.
-├── unit/              Isolated stores, components, and services.
-└── setup.ts           Vitest environment setup.
-```
+- Keep the application shell small and opt into integrations where a feature needs them.
+- Keep endpoint and domain knowledge with the owning feature. Reuse generic UI and transport.
+- Keep component state local until it needs to be shared. Use Pinia for shared client state and
+  optional Query for server caching.
 
-## Responsibilities
+## Application Structure
 
-| Area       | Responsibility                                                                  | Must not own                                      |
-| ---------- | ------------------------------------------------------------------------------- | ------------------------------------------------- |
-| `app/`     | Bootstrap, route definitions, document titles, router errors, Vue error bridge. | Feature endpoints, domain UI, business state.     |
-| `core/`    | Environment parsing and the Fetch-based API transport.                          | Pinia, router, Vue components, feature endpoints. |
-| `shared/`  | Reusable, presentation-oriented UI primitives and variants.                     | Route definitions, feature workflows, API calls.  |
-| `modules/` | Feature-specific services, components, state, and endpoints.                    | Cross-feature imports or global registration.     |
-| `layouts/` | Page chrome, navigation, skip link, and shared page structure.                  | Feature-specific data fetching.                   |
-| `pages/`   | Route-level composition of shared components and module behavior.               | Global transport or unrelated feature logic.      |
-| `stores/`  | Shared client state that must outlive a single component.                       | Server cache or component-local state.            |
-| `styles/`  | Primitive and semantic design tokens and Tailwind mapping.                      | Component-specific color decisions.               |
+`index.html` loads [src/main.ts](../src/main.ts), which imports global styles and calls
+`bootstrap()`. [createApplication()](../src/app/bootstrap.ts) installs Pinia and the router,
+initializes the theme store, and sets the global Vue error handler before mounting `App.vue` at
+`#app`. Tests can pass a memory router and mount the returned app themselves.
 
-### Dependency boundaries
+[Route definitions](../src/app/router/routes.ts) lazy-load `DefaultLayout` and its Home and
+catch-all children. The layout supplies navigation, a skip link, the main landmark, and a footer.
+The router resets scroll to the top, sets the document title from route metadata and application
+name, and reports navigation errors. `reportError()` logs context to the console. The API transport
+throws errors so callers can decide how to present them.
 
-- `core` does not import Vue, Pinia, the router, pages, layouts, or modules.
-- `shared` components do not import pages, layouts, or feature modules. `ThemeToggle` is the
-  intentional store-bound exception because it is the shared theme control.
-- Feature modules may import `core` and `shared`. Optional Query and notifications modules do not
-  import each other.
-- Stores may depend on `core`; they do not import pages or feature modules.
-- Pages and layouts compose shared components, stores, and modules.
-- `app` composes the root application and routing but does not contain feature logic.
-- Prefer imports through a module's `index.ts` over reaching into its internals from another area.
+Add a screen to `src/pages/` and a lazy route with a name and `meta.title` before the catch-all.
+Compose the screen from shared UI and the relevant module’s public exports. Add links with
+`RouterLink` where needed.
 
-## Bootstrap
+## Dependency Rules
 
-`src/main.ts` is deliberately thin:
+- Keep `core` independent of Vue, the router, stores, and features.
+- Keep shared UI presentation-oriented. `ThemeToggle` uses the shared theme store as part of its
+  role in the shell.
+- Modules can depend on core infrastructure and shared UI. Expose a public `index.ts` and avoid
+  coupling feature internals. Query and Notifications are independent.
+- Pages and layouts compose shared UI, stores, and feature exports. Keep feature orchestration in
+  pages or modules and global wiring in `src/app/`.
 
-```ts
-import '@/styles/main.css'
+## Design Decisions
 
-import { bootstrap } from '@/app/bootstrap'
-
-bootstrap()
-```
-
-`createApplication(router?)` in `src/app/bootstrap.ts` performs the shared setup:
-
-1. Creates the Vue application from `App.vue`.
-2. Creates and installs Pinia.
-3. Installs the supplied router or `createAppRouter()`.
-4. Initializes the theme store so the document matches the persisted or system theme.
-5. Registers `app.config.errorHandler`, which reports Vue errors through `reportError`.
-6. Returns `{ app, pinia, router }` for tests or custom entry points.
-
-`bootstrap()` calls `createApplication()` and mounts the app at `#app`. Tests use
-`createApplication(customRouter)` to mount the same shell with a memory router.
-
-## Routing
-
-Routes live in `src/app/router/routes.ts`. The root route renders `DefaultLayout.vue`; its children
-render `HomePage.vue` and the catch-all `NotFoundPage.vue`. All route components are lazy-loaded.
-
-`src/app/router/index.ts`:
-
-- Creates the router with `createWebHistory(import.meta.env.BASE_URL)`.
-- Resets scroll position to the top after navigation.
-- Reports router failures with the `router` context.
-- Sets `document.title` from `route.meta.title` and `appConfig.appName` after each navigation.
-
-To add a page, see [Development](development.md#add-a-page).
-
-## State management
-
-Pinia stores use the setup-store style:
-
-- `src/stores/app.ts` exposes the configured application name.
-- `src/stores/theme.ts` owns theme mode, resolved theme, persistence, DOM application, and system
-  preference listeners.
-
-Server state is not stored in Pinia by default. When TanStack Vue Query is activated, it owns
-server-state caching and invalidation. Pinia remains for shared client state.
-
-Theme behavior and customization are documented in [Theming](theming.md).
-
-## Error handling
-
-`src/app/errors.ts` exposes one function:
-
-```ts
-reportError(error, 'context')
-```
-
-It currently writes to `console.error` with a `[vue-starter]` prefix. The Vue error handler uses
-`vue:<info>` contexts, and the router uses `router`. The API client throws normalized `ApiError`
-values instead of reporting them itself, so callers decide how to present failures. See
-[API integration](api-integration.md#errors).
-
-`reportError` is the integration point for a future monitoring service. Do not add feature-specific
-error UI to the transport layer.
-
-## Optional modules
-
-`src/app/bootstrap.ts` does not install TanStack Vue Query or mount `AppToaster`. The default bundle
-therefore excludes both modules. Activation happens from `src/main.ts`, a layout, or a page, as shown
-in [Optional modules](optional-modules.md).
-
-The E2E fixture at `e2e/fixtures/optional-modules.html` activates both modules for browser tests. It
-is not referenced by `index.html` and does not affect the production entry point.
-
-## Testing topology
-
-- Vitest runs unit and integration tests in jsdom and shares the Vite configuration.
-- Playwright runs Chromium against a dedicated Vite dev server on port `4173`.
-- `E2E=true` disables the Vue DevTools overlay so focus order and axe scans measure the application.
-- API calls in browser tests are intercepted with `page.route`, so E2E is deterministic and does not
-  require an external backend.
-
-See [Testing](testing.md) for the commands and test conventions.
-
-## Extension points
-
-| Goal                    | Start here                                                           |
-| ----------------------- | -------------------------------------------------------------------- |
-| Add a screen            | [Development: Add a page](development.md#add-a-page)                 |
-| Add a route             | [Development: Add a route](development.md#add-a-route)               |
-| Add a feature module    | [Modules](modules.md)                                                |
-| Add shared UI           | [Design system](design-system.md)                                    |
-| Add a store             | [Development: Add a store](development.md#add-a-pinia-store)         |
-| Enable server state     | [Optional modules: Query](optional-modules.md#query)                 |
-| Enable toasts           | [Optional modules: Notifications](optional-modules.md#notifications) |
-| Change tokens or themes | [Theming](theming.md)                                                |
-| Call a REST API         | [API integration](api-integration.md)                                |
-
-## Deliberate limitations
-
-- No SSR or hydration; the app is a client-rendered SPA.
-- No authentication module, data table layer, or form-validation layer.
-- No runtime plugin registry, feature-flag system, or CLI.
-- The API client has no interceptors, automatic retries, or token refresh. Use a module wrapper or
-  Query's retry policy when needed.
+- History-mode routing gives pages normal browser URLs. The host serves the SPA entry point on
+  direct navigation to a client route. See [Deployment](deployment.md).
+- The Fetch transport is part of the core. Query and Notifications use explicit imports and
+  activation so the default app can omit them. See [Modules](modules.md).
+- The starter covers the client application. Add a backend, authentication, or specialized features
+  when the application needs them.
