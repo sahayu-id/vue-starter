@@ -19,6 +19,7 @@ This file records notable changes using [Keep a Changelog](https://keepachangelo
 ### Changed
 
 - Select Node.js 24.24.0 in the Quality workflow and use the existing build for type validation.
+- Narrow the declared Node.js range to `^22.23.4 || ^24.16.0 || ^26.3.0`.
 - Standardize the starter documentation around a quick start, contributor and agent instructions,
   and five focused guides.
 

@@ -6,6 +6,13 @@ Use Bun 1.4.5 and run `bun install --frozen-lockfile`. The
 [Quality workflow](../.github/workflows/quality.yml) uses Node.js 24.24.0.
 Playwright uses Chromium. Install it with `bun run test:e2e:browser` before running the browser suite.
 
+[package.json](../package.json) limits Node.js support to
+`^22.23.4 || ^24.16.0 || ^26.3.0`. The locked development toolchain includes jsdom and
+npm-run-all2, which declare `^22.22.2 || ^24.15.0 || >=26.0.0`.
+Compatibility smoke tests cover the starter's three declared minimums. Earlier smoke tests on
+Node 22.18.0 and 24.12.0 passed outside those dependencies' declared ranges. The full quality suite
+uses the CI version.
+
 ## Local Development
 
 Follow the [quick start](../README.md#quick-start). The default shell starts without a backend. Copy
