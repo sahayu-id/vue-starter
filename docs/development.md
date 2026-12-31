@@ -28,8 +28,9 @@ Empty values use defaults.
 | `VITE_APP_NAME`     | `Vue Starter` | Application name in the shell and route titles.                        |
 | `VITE_API_BASE_URL` | `/api`        | REST base URL. Supply an absolute HTTP(S) URL or a root-relative path. |
 
-Startup checks that the API base begins with `/` or `http(s)://`. A malformed URL with one of these
-prefixes can still fail when the browser makes a request.
+Startup validates the API base URL. Use a single leading slash for a root-relative path, or
+supply an HTTP(S) URL with a host and without credentials. Encode spaces and literal percent
+signs in paths as `%20` and `%25`.
 
 Keep secrets out of `VITE_*` values. When adding a public variable, update `.env.example`, its type
 in [env.d.ts](../env.d.ts), and the configuration reader. For production environment files and the

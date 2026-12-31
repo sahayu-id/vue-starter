@@ -9,6 +9,7 @@ This file records notable changes using [Keep a Changelog](https://keepachangelo
 
 - Associate invalid fields with the displayed error message and restore the help association
   when the error clears.
+- Reject malformed and unsupported API base URLs during configuration loading.
 
 ### Changed
 
