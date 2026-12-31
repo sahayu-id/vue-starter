@@ -11,6 +11,11 @@ This file records notable changes using [Keep a Changelog](https://keepachangelo
   when the error clears.
 - Reject malformed and unsupported API base URLs during configuration loading.
 
+### Security
+
+- Update the development-only minimatch 11 dependency and its glob matcher to patched versions.
+  Advisories affecting glob 13 and minimatch 10 remain pending a compatible upstream update.
+
 ### Changed
 
 - Standardize the starter documentation around a quick start, contributor and agent instructions,
