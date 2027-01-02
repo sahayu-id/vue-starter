@@ -1,6 +1,6 @@
 {
   "name": "vue-starter",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
   "description": "A reusable Vue 3 + Vite + TypeScript starter for frontend applications, with accessible UI, token-driven theming, optional modules, and a full test suite.",
   "author": "sahayu-id",
