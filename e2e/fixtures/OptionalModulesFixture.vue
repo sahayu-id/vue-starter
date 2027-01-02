@@ -2,24 +2,27 @@
 import { useQuery } from '@tanstack/vue-query'
 import { computed, ref } from 'vue'
 
-import { api, isApiError } from '@/core/api'
 import { AppToaster, notify } from '@/modules/notifications'
 import { Button } from '@/shared/components/ui'
 
-interface FixtureItem {
-  id: number
-  name: string
-}
-
 const queryEnabled = ref(false)
-const plainResult = ref('')
+const scenario = new URLSearchParams(location.search).get('scenario')
+let failOnce = scenario === 'retry'
 const theme = ref<'light' | 'dark'>(
   document.documentElement.classList.contains('dark') ? 'dark' : 'light',
 )
 
 const query = useQuery({
   queryKey: ['fixture-item'],
-  queryFn: ({ signal }) => api.get<FixtureItem>('/items/1', { signal }),
+  queryFn: () => {
+    if (scenario === 'error' || failOnce) {
+      failOnce = false
+      return Promise.reject(new Error('Fixture query failed'))
+    }
+
+    return Promise.resolve('Ada')
+  },
+  ...(scenario === 'error' ? { retry: false } : {}),
   enabled: queryEnabled,
 })
 
@@ -28,27 +31,13 @@ const queryState = computed(() => {
     return 'Query loading'
   }
 
-  if (query.isError.value) {
-    const error = query.error.value
-
-    return isApiError(error)
-      ? `Query error: ${error.kind}${error.status === undefined ? '' : ` ${error.status}`}`
-      : `Query error: ${error instanceof Error ? error.message : String(error)}`
+  const error = query.error.value
+  if (error) {
+    return `Query error: ${error.message}`
   }
 
-  return `Query item: ${query.data.value?.name ?? ''}`
+  return `Query item: ${query.data.value}`
 })
-
-async function loadItem(): Promise<void> {
-  plainResult.value = 'Request loading'
-
-  try {
-    const item = await api.get<FixtureItem>('/items/1')
-    plainResult.value = `Request item: ${item.name}`
-  } catch (error) {
-    plainResult.value = `Request error: ${isApiError(error) ? error.kind : 'unknown'}`
-  }
-}
 
 function showSuccessToast(): void {
   notify.success('Fixture saved', { duration: 60_000 })
@@ -87,14 +76,6 @@ function toggleTheme(): void {
       <h2 id="theme-heading" class="text-xl font-semibold">Theme</h2>
       <Button variant="outline" @click="toggleTheme">Toggle theme</Button>
       <p data-testid="theme-state" class="text-sm text-muted-foreground">Theme: {{ theme }}</p>
-    </section>
-
-    <section aria-labelledby="api-heading" class="space-y-3">
-      <h2 id="api-heading" class="text-xl font-semibold">API client</h2>
-      <Button variant="secondary" @click="loadItem">Load item</Button>
-      <p data-testid="plain-result" role="status" class="text-sm text-muted-foreground">
-        {{ plainResult }}
-      </p>
     </section>
 
     <section aria-labelledby="query-heading" class="space-y-3">

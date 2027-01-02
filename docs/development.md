@@ -22,22 +22,16 @@ Follow the [quick start](../README.md#quick-start). The default shell starts wit
 cp .env.example .env.local
 ```
 
-The example points to `http://localhost:8000/api`. Change it to your backend or leave the API
-variable unset to use the default path. Restart Vite after editing environment files.
+Restart Vite after editing environment files.
 
 ## Configuration
 
 [App configuration](../src/core/config/index.ts) reads and trims the browser-visible variables.
 Empty values use defaults.
 
-| Variable            | Default       | Purpose                                                                |
-| ------------------- | ------------- | ---------------------------------------------------------------------- |
-| `VITE_APP_NAME`     | `Vue Starter` | Application name in the shell and route titles.                        |
-| `VITE_API_BASE_URL` | `/api`        | REST base URL. Supply an absolute HTTP(S) URL or a root-relative path. |
-
-Startup validates the API base URL. Use a single leading slash for a root-relative path, or
-supply an HTTP(S) URL with a host and without credentials. Encode spaces and literal percent
-signs in paths as `%20` and `%25`.
+| Variable        | Default       | Purpose                                         |
+| --------------- | ------------- | ----------------------------------------------- |
+| `VITE_APP_NAME` | `Vue Starter` | Application name in the shell and route titles. |
 
 Keep secrets out of `VITE_*` values. When adding a public variable, update `.env.example`, its type
 in [env.d.ts](../env.d.ts), and the configuration reader. For production environment files and the
@@ -56,14 +50,13 @@ The direct `@vue/devtools-api` dependency satisfies a Pinia peer requirement.
 
 ## Testing
 
-- [Unit tests](../tests/unit/) cover components, stores, routes, transport, and modules.
-  [Integration tests](../tests/integration/) cover bootstrap, Query with the API, and Notifications
-  with the theme. Both use Vitest with jsdom. Put narrow browser API stubs in
-  [tests/setup.ts](../tests/setup.ts) and inject Fetch for transport tests.
+- [Unit tests](../tests/unit/) cover components, stores, routes, and modules.
+  [Integration tests](../tests/integration/) cover bootstrap, Query, and Notifications with the
+  theme. Both use Vitest with jsdom. Put narrow browser API stubs in [tests/setup.ts](../tests/setup.ts).
 - [Playwright tests](../e2e/) cover routing, keyboard focus, responsive layouts, themes, optional
-  modules, and selected axe scans. The optional-module fixture activates Query and Notifications and
-  intercepts API requests. The browser test server uses port `4173` and `E2E=true` to omit the Vue
-  DevTools overlay.
+  modules, and selected axe scans. The optional-module fixture activates Query and Notifications
+  and loads deterministic test data. The browser test server uses port `4173` and `E2E=true` to omit
+  the Vue DevTools overlay.
 
 ## Quality Checks
 
@@ -85,12 +78,9 @@ minimatch findings in development tooling. On December 31, 2026, both audits rep
 
 ## Troubleshooting
 
-- For startup errors, check the supported Bun and Node.js versions and the format of
-  `VITE_API_BASE_URL`. Restart the dev server after an environment change.
+- For startup errors, check the supported Bun and Node.js versions.
 - If Chromium is missing, run `bun run test:e2e:browser`. The
   [Quality workflow](../.github/workflows/quality.yml) shows the setup command for missing browser
   system dependencies on CI.
 - Stop any preview process on port `4173` before running browser tests. Local Playwright can reuse
   the process on that port, but the preview server lacks the E2E fixture.
-- If a cancellation test hangs, make the mocked Fetch settle when its signal aborts and unmount
-  components during cleanup.

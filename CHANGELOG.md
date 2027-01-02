@@ -9,7 +9,6 @@ This file records notable changes using [Keep a Changelog](https://keepachangelo
 
 - Associate invalid fields with the displayed error message and restore the help association
   when the error clears.
-- Reject malformed and unsupported API base URLs during configuration loading.
 
 ### Security
 
@@ -25,6 +24,13 @@ This file records notable changes using [Keep a Changelog](https://keepachangelo
   and five focused guides.
 
 - Refresh the release links and document the successful Quality workflow run.
+
+### Removed
+
+- Remove the built-in Fetch client, API error types, example service, and `VITE_API_BASE_URL`
+  configuration. Projects using these exports need to supply their own API integration.
+- Remove the API-specific Query retry helper. Queries retry once by default. Set a custom retry
+  policy when behavior depends on project-specific errors.
 
 ## [1.0.0] - 2026-12-11
 

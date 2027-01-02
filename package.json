@@ -2,7 +2,7 @@
   "name": "vue-starter",
   "version": "1.0.0",
   "private": true,
-  "description": "A reusable Vue 3 + Vite + TypeScript starter with accessible UI, token-driven theming, a typed Fetch API client, optional modules, and a full test suite.",
+  "description": "A reusable Vue 3 + Vite + TypeScript starter for frontend applications, with accessible UI, token-driven theming, optional modules, and a full test suite.",
   "author": "sahayu-id",
   "license": "MIT",
   "repository": {

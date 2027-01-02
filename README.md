@@ -1,18 +1,18 @@
 # Vue Starter
 
 A Vue single-page application starter by [sahayu-id](https://github.com/sahayu-id) for
-general-purpose websites and apps.
+frontend applications.
 
 ## Overview
 
-A client-rendered application shell provides routing, shared state, and reusable UI. It includes a
-Fetch client for connecting feature code to a backend.
+A backend-agnostic application shell provides client-side routing, shared state, and reusable UI.
+API integration is project-specific and optional.
 
 ## Features
 
 - Lazy-loaded routes, document titles, and a client-side not-found page.
 - Semantic design tokens with light, dark, and system themes.
-- Shared UI primitives and typed REST transport.
+- Shared UI primitives.
 - Opt-in Query and Notifications modules.
 - Unit, integration, browser, and automated accessibility checks.
 
@@ -38,7 +38,7 @@ bun run dev
 ```
 
 Open the local URL printed by the development server. See
-[Configuration](docs/development.md#configuration) to connect an API or change the application name.
+[Configuration](docs/development.md#configuration) to change the application name.
 
 ## Available Scripts
 

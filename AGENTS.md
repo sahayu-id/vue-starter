@@ -13,8 +13,8 @@ Start with the [README](README.md).
 
 ## Architecture Rules
 
-- Keep bootstrap and routing in `src/app/`, generic transport and configuration in `src/core/`, and
-  endpoints with their feature in `src/modules/`.
+- Keep bootstrap and routing in `src/app/`, shared configuration in `src/core/`, and feature code
+  in `src/modules/`.
 - Export shared UI and module APIs from their existing `index.ts` files.
 - Use Pinia for shared client state. Use the optional Query module for server caching when a feature
   needs it.

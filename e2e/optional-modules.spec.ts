@@ -69,68 +69,23 @@ test.describe('reduced motion', () => {
   })
 })
 
-test('loads data through Query and the API client', async ({ page }) => {
-  let requests = 0
-
-  await page.route('**/api/items/1', async (route) => {
-    requests += 1
-    await route.fulfill({
-      status: 200,
-      contentType: 'application/json',
-      body: JSON.stringify({ id: 1, name: 'Ada' }),
-    })
-  })
-
+test('loads data through Query', async ({ page }) => {
   await page.goto(fixtureUrl)
   await page.getByRole('button', { name: 'Load with query' }).click()
 
   await expect(page.getByTestId('query-result')).toHaveText('Query item: Ada')
-  expect(requests).toBe(1)
 })
 
-test('does not retry a 4xx API response', async ({ page }) => {
-  let requests = 0
-
-  await page.route('**/api/items/1', async (route) => {
-    requests += 1
-    await route.fulfill({
-      status: 422,
-      contentType: 'application/json',
-      body: JSON.stringify({ message: 'The payload is invalid.' }),
-    })
-  })
-
-  await page.goto(fixtureUrl)
+test('shows a query error when retries are disabled', async ({ page }) => {
+  await page.goto(`${fixtureUrl}?scenario=error`)
   await page.getByRole('button', { name: 'Load with query' }).click()
 
-  await expect(page.getByTestId('query-result')).toHaveText('Query error: http 422')
-  expect(requests).toBe(1)
+  await expect(page.getByTestId('query-result')).toHaveText('Query error: Fixture query failed')
 })
 
-test('retries a 5xx API response once', async ({ page }) => {
-  let requests = 0
-
-  await page.route('**/api/items/1', async (route) => {
-    requests += 1
-    await route.fulfill({
-      status: 503,
-      contentType: 'application/json',
-      body: JSON.stringify({ message: 'Service unavailable.' }),
-    })
-  })
-
-  await page.goto(fixtureUrl)
+test('recovers after retrying a failed query', async ({ page }) => {
+  await page.goto(`${fixtureUrl}?scenario=retry`)
   await page.getByRole('button', { name: 'Load with query' }).click()
 
-  await expect(page.getByTestId('query-result')).toHaveText('Query error: http 503')
-  await expect.poll(() => requests, { timeout: 10_000 }).toBe(2)
-})
-
-test('normalizes a network failure from the API client', async ({ page }) => {
-  await page.route('**/api/items/1', (route) => route.abort('failed'))
-
-  await page.goto(fixtureUrl)
-  await page.getByRole('button', { name: 'Load item' }).click()
-
-  await expect(page.getByTestId('plain-result')).toHaveText('Request error: network')
+  await expect(page.getByTestId('query-result')).toHaveText('Query item: Ada')
 })

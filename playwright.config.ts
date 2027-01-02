@@ -39,7 +39,6 @@ export default defineConfig({
     env: {
       E2E: 'true',
       VITE_APP_NAME: 'Vue Starter',
-      VITE_API_BASE_URL: '/api',
     },
   },
 })
