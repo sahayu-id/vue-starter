@@ -9,6 +9,7 @@ This file records notable changes using [Keep a Changelog](https://keepachangelo
 
 - Associate invalid fields with the displayed error message and restore the help association
   when the error clears.
+- Improve text contrast for the light muted palette and hovered primary and destructive buttons.
 
 ### Security
 

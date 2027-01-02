@@ -12,16 +12,31 @@ application.
 shadow values. Semantic roles map to those primitives in `:root` and `.dark`. Tailwind’s
 `@theme inline` exposes live CSS variables as utilities.
 
-Use role pairs such as `bg-card` with `text-card-foreground` or `bg-primary` with
-`text-primary-foreground`. `popover` covers floating surfaces, `overlay` covers modal scrims, and
-`success`, `warning`, `info`, and `destructive` distinguish statuses. Use `border-input` for control
-edges and `ring-ring` for focus.
+Use semantic utilities for component colors. Pair each fill with the text role tested
+against it. Check contrast in both themes and in interactive states.
 
-## Typography
+| Role                             | Use                                                                                     |
+| -------------------------------- | --------------------------------------------------------------------------------------- |
+| `background` / `foreground`      | Page canvas and default text                                                            |
+| `card` / `card-foreground`       | Raised content and its default text                                                     |
+| `muted` / `muted-foreground`     | Subdued fills and secondary text                                                        |
+| `primary`, `secondary`, `accent` | Main actions, supporting actions, and highlights. Pair with the matching `-foreground`. |
+| `success`, `warning`             | Status fills paired with the matching `-foreground`. Include visible status text.       |
+| `border`, `input`, `ring`        | Structural dividers, control boundaries, and visible keyboard focus                     |
 
-The UI uses system sans and monospace stacks from `--font-sans-stack` and `--font-mono-stack`.
-Change the stacks or mapped type and line-height scales in `main.css`. Use `text-sm` or `text-base`
-for body copy and `text-muted-foreground` for secondary text.
+Vue uses `card` for persistent panels and `popover` for floating panels. Use
+`popover-foreground` for their text and `overlay` for a modal scrim. Use
+`destructive-foreground` on a destructive fill and `text-destructive` for error text
+on a neutral surface. Vue also pairs `info` with `info-foreground`.
+
+## Typography and Layout
+
+Use system font stacks, semantic size and line-height tokens, and heading levels that
+reflect the content structure. Follow the starter's spacing, radius, and shadow scales
+to express grouping and elevation.
+
+Vue maps system sans and monospace stacks and type-specific line heights in
+`main.css`. Use `text-sm` or `text-base` for body copy.
 
 ## UI Components
 
@@ -71,15 +86,22 @@ aligned if the storage key or preference rules change.
 
 ## Accessibility
 
-`DefaultLayout` provides a skip link and focusable main landmark. Controls use visible focus
-treatment, and dialog and menu behavior builds on Reka UI. Decorative icons should be marked
-`aria-hidden`, and icon-only controls need an accessible name. Keep status and form errors readable
-as text. The button spinner and Skeleton pulse respect reduced motion.
+Use native element semantics and disabled states where supported. Give controls
+visible labels, name icon-only actions, and associate help or errors with the
+control. Use text to communicate invalid or status states alongside color, and
+keep keyboard focus visible.
 
-For UI changes, check keyboard order and visible focus, dialog Escape and focus return, menu
-controls, labels and errors, and toast dismissal when used. Review contrast in both themes, reflow
-at narrow widths, zoom, and reduced motion. Playwright and axe cover selected flows in Chromium.
-Check assistive technology manually when changing navigation or interaction.
+`DefaultLayout` provides a skip link and main landmark. Reka UI provides dialog and
+menu focus behavior. Decorative icons use `aria-hidden`. The button spinner and
+Skeleton pulse respect reduced motion.
+
+For UI changes, check keyboard order, focus indicators, form associations, and
+contrast in both themes. Check reflow at narrow widths and high zoom, and respect
+reduced-motion preferences. Include assistive technology checks for navigation
+or interaction changes.
+
+Playwright and axe cover selected Chromium flows. For dialogs, verify Escape and focus return.
+For toasts, check dismissal.
 
 ## Customization
 

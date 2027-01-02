@@ -50,8 +50,7 @@ async function showErrorToast(page: Page, theme: 'light' | 'dark'): Promise<Loca
   }
 
   await page.getByRole('button', { name: 'Show error toast' }).click()
-  // Move the pointer away so axe measures the default button state rather than
-  // the destructive button's hover background.
+  // Move the pointer away to isolate the toast from button interaction states.
   await page.mouse.move(0, 0)
 
   const toast = page.locator('[data-sonner-toast]')
@@ -85,22 +84,12 @@ async function measureContrast(locator: Locator): Promise<{
       throw new Error('Unable to create a canvas context for color measurement')
     }
 
-    const toRgba = (value: string): [number, number, number, number] => {
-      context.clearRect(0, 0, 1, 1)
-      context.fillStyle = value
-      context.fillRect(0, 0, 1, 1)
-
-      const [red = 0, green = 0, blue = 0, alpha = 0] = context.getImageData(0, 0, 1, 1).data
-
-      return [red, green, blue, alpha / 255]
-    }
-
-    const toHex = ([red, green, blue]: [number, number, number, number]): string =>
+    const toHex = ([red, green, blue]: [number, number, number]): string =>
       `#${[red, green, blue]
         .map((channel) => Math.round(channel).toString(16).padStart(2, '0'))
         .join('')}`
 
-    const luminance = ([red, green, blue]: [number, number, number, number]): number => {
+    const luminance = ([red, green, blue]: [number, number, number]): number => {
       const channel = (value: number): number => {
         const normalized = value / 255
 
@@ -110,43 +99,75 @@ async function measureContrast(locator: Locator): Promise<{
       return 0.2126 * channel(red) + 0.7152 * channel(green) + 0.0722 * channel(blue)
     }
 
-    const foreground = toRgba(getComputedStyle(element).color)
-    let ancestor: Element | null = element
-    let background = toRgba('rgb(255, 255, 255)')
-
-    while (ancestor) {
-      const candidate = toRgba(getComputedStyle(ancestor).backgroundColor)
-
-      if (candidate[3] > 0) {
-        background = candidate
-        break
-      }
-
-      ancestor = ancestor.parentElement
+    const layers = []
+    for (let ancestor: Element | null = element; ancestor; ancestor = ancestor.parentElement) {
+      layers.push(getComputedStyle(ancestor).backgroundColor)
     }
 
-    // Composite a translucent foreground over its resolved background.
-    const alpha = foreground[3]
-    const blendedForeground: [number, number, number, number] = [
-      foreground[0] * alpha + background[0] * (1 - alpha),
-      foreground[1] * alpha + background[1] * (1 - alpha),
-      foreground[2] * alpha + background[2] * (1 - alpha),
-      1,
-    ]
+    // Paint from the page backdrop inward so translucent hover fills are measured as displayed.
+    const paint = (color: string) => {
+      context.fillStyle = color
+      context.fillRect(0, 0, 1, 1)
+    }
+    paint('white')
+    for (const color of layers.reverse()) {
+      paint(color)
+    }
+    const readRgb = (): [number, number, number] => {
+      const [red = 0, green = 0, blue = 0] = context.getImageData(0, 0, 1, 1).data
+      return [red, green, blue]
+    }
+    const background = readRgb()
 
-    const foregroundLuminance = luminance(blendedForeground)
+    paint(getComputedStyle(element).color)
+    const foreground = readRgb()
+    const foregroundLuminance = luminance(foreground)
     const backgroundLuminance = luminance(background)
     const ratio =
       (Math.max(foregroundLuminance, backgroundLuminance) + 0.05) /
       (Math.min(foregroundLuminance, backgroundLuminance) + 0.05)
 
     return {
-      foreground: toHex(blendedForeground),
+      foreground: toHex(foreground),
       background: toHex(background),
       ratio,
     }
   })
 }
+
+test('light muted text and hovered primary buttons meet text contrast', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' })
+  await page.goto('/')
+
+  const button = page.getByRole('button', { name: 'Open dialog' })
+  const muted = page.getByText('Muted text sample', { exact: true })
+  await page.locator('main').evaluate((main) => {
+    const sample = document.createElement('p')
+    sample.className = 'bg-muted text-muted-foreground'
+    sample.textContent = 'Muted text sample'
+    main.append(sample)
+  })
+  expect((await measureContrast(muted)).ratio).toBeGreaterThanOrEqual(4.5)
+
+  await button.hover()
+  await button.evaluate(async (element) => {
+    await Promise.all(element.getAnimations().map((animation) => animation.finished))
+  })
+  expect((await measureContrast(button)).ratio).toBeGreaterThanOrEqual(4.5)
+})
+
+test('hovered destructive buttons meet text contrast in dark mode', async ({ page }) => {
+  await page.goto('/e2e/fixtures/optional-modules.html')
+  await page.getByRole('button', { name: 'Toggle theme' }).click()
+  await expect(page.locator('html')).toHaveClass(/dark/)
+
+  const button = page.getByRole('button', { name: 'Show error toast' })
+  await button.hover()
+  await button.evaluate(async (element) => {
+    await Promise.all(element.getAnimations().map((animation) => animation.finished))
+  })
+  expect((await measureContrast(button)).ratio).toBeGreaterThanOrEqual(4.5)
+})
 
 test('toast fixture has no automated accessibility violations in light mode', async ({ page }) => {
   const description = await showErrorToast(page, 'light')
